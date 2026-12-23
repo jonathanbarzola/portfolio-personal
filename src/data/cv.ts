@@ -111,8 +111,8 @@ export const roles: Role[] = [
   {
     company: 'BBVA Perú',
     logo: '/logos/bbva.svg',
-    title: 'Cloud Data Engineer',
-    team: 'Data Eng Discipline',
+    title: 'Data Engineer',
+    team: 'Data Engineering, Engineering & Data',
     dates: { es: 'Dic 2024 – Oct 2025', en: 'Dec 2024 – Oct 2025' },
     items: [
       {
