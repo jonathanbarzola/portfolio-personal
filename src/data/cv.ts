@@ -1,7 +1,7 @@
 /*
  * Todo el contenido del sitio vive aquí.
  * - Cada texto tiene versión `es` y `en`.
- * - Lo que va entre **dobles asteriscos** se subraya con el marcador amarillo.
+ * - Lo que va entre **dobles asteriscos** se muestra en negrita.
  */
 
 export type Lang = 'es' | 'en';
@@ -23,46 +23,6 @@ export const about: Text = {
   es: 'Diseño soluciones de IA generativa en AWS y las llevo a producción. Tres años en ingeniería de datos y uno en IA, los dos últimos en BBVA.',
   en: 'I design generative AI solutions on AWS and take them to production. Three years in data engineering and one in AI, the last two at BBVA.',
 };
-
-/* Cada respuesta es una cita del CV; `to` es el id del elemento que la respalda. */
-export const questions: { q: Text; a: { t: Text; to: string }[] }[] = [
-  {
-    q: { es: '¿Qué has construido con IA generativa?', en: 'What have you built with generative AI?' },
-    a: [
-      { t: { es: 'EVA, un asistente de RR. HH. sobre arquitectura RAG', en: 'EVA, an HR assistant on a RAG architecture' }, to: 'eva' },
-      { t: { es: 'Credibot, que valida documentos de préstamos', en: 'Credibot, which validates loan documents' }, to: 'credibot' },
-      { t: { es: 'FX Tracker, que extrae datos de audios de mesas FX', en: 'FX Tracker, which extracts data from FX desk audio' }, to: 'fx' },
-    ],
-  },
-  {
-    q: { es: '¿Cuánto has ahorrado?', en: 'How much have you saved?' },
-    a: [
-      { t: { es: 'S/1.5 M al año con Credibot', en: 'S/1.5M a year with Credibot' }, to: 'credibot' },
-      { t: { es: '300K USD en Snowflake, un 20 % del costo', en: 'USD 300K on Snowflake, 20% of the cost' }, to: 'snowflake' },
-      { t: { es: 'S/200K anuales proyectados para 2027 con EVA', en: 'S/200K a year projected for 2027 with EVA' }, to: 'eva' },
-    ],
-  },
-  {
-    q: { es: '¿A qué escala has trabajado?', en: 'At what scale have you worked?' },
-    a: [
-      { t: { es: 'Un data lake de más de 8.4 PB y 30,000 tablas', en: 'A data lake of over 8.4 PB and 30,000 tables' }, to: 'ada' },
-      { t: { es: 'Pipelines de datos para más de 9 países', en: 'Data pipelines for more than 9 countries' }, to: 'pipelines' },
-    ],
-  },
-  {
-    q: { es: '¿Cómo evalúas un LLM?', en: 'How do you evaluate an LLM?' },
-    a: [
-      { t: { es: 'RAGAS, LLM-as-a-Judge, golden datasets y regresión', en: 'RAGAS, LLM-as-a-Judge, golden datasets and regression' }, to: 'evals' },
-      { t: { es: 'Trazas, latencia y tokens con LangSmith y Langfuse', en: 'Traces, latency and tokens with LangSmith and Langfuse' }, to: 'llmops' },
-    ],
-  },
-  {
-    q: { es: '¿Has formado a otros?', en: 'Have you trained others?' },
-    a: [
-      { t: { es: '30 ingenieros de BBVA, todos certificados en AWS', en: '30 BBVA engineers, all of them AWS certified' }, to: 'certificate' },
-    ],
-  },
-];
 
 export interface Item { id: string; figure: Text; title: Text; label: Text; points: Text[]; link?: { href: string; t: Text } }
 export interface Role { company: string; logo: string; title: string; team: string; dates: Text; items: Item[] }
@@ -245,15 +205,14 @@ export const education: { title: Text; school: string; dates: Text }[] = [
 
 export const ui = {
   description: { es: 'Jonathan Barzola, AI Engineer en Lima. IA generativa, agentes y RAG en AWS, con certificaciones AWS de nivel Professional.', en: 'Jonathan Barzola, AI Engineer in Lima. Generative AI, agents and RAG on AWS, with AWS Professional certifications.' },
+  in: { es: 'en', en: 'in' },
   skip: { es: 'Saltar al contenido', en: 'Skip to content' },
   experience: { es: 'Experiencia', en: 'Experience' },
   certs: { es: 'Certificaciones', en: 'Certifications' },
   stack: same('Stack'),
   education: { es: 'Educación', en: 'Education' },
   contact: { es: 'Contacto', en: 'Contact' },
-  ask: { es: 'Pregúntale a mi CV', en: 'Ask my CV' },
   allBadges: { es: 'Todas mis insignias en Credly', en: 'All my badges on Credly' },
-  verify: { es: 'Verificar en Credly', en: 'Verify on Credly' },
   expired: { es: 'Expirada', en: 'Expired' },
   markdown: { es: 'CV en Markdown', en: 'CV as Markdown' },
   copy: { es: 'Copiar correo', en: 'Copy email' },

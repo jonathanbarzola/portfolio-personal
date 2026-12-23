@@ -14,7 +14,8 @@ npm run dev
 ## Dónde está cada cosa
 
 - `src/data/cv.ts`: todo el contenido, en ambos idiomas.
-- `src/styles/site.css`: colores, tipografía y animaciones.
+- `src/styles/site.css`: colores y tipografía.
+- `src/scripts/field.ts`: los puntos animados de los márgenes.
 - `src/components/Portfolio.astro`: estructura de la página e interacciones.
 - `/cv.md` y `/en/cv.md`: versión Markdown del CV, generada desde los mismos datos.
 
