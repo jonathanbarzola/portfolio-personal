@@ -1,0 +1,301 @@
+---
+import '@fontsource-variable/mona-sans/wdth.css';
+import '../styles/site.css';
+import { Image } from 'astro:assets';
+import { icons } from '../data/icons';
+import {
+  person, about, questions, roles, certs, teaching, teachingDates, stack, education, ui,
+  type Lang, type Text,
+} from '../data/cv';
+
+const badges = import.meta.glob<{ default: ImageMetadata }>('../assets/badges/*.png', { eager: true });
+const badge = (n: string) => badges[`../assets/badges/${n}.png`].default;
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (x: Text) => x[lang];
+const marked = (x: Text) => x[lang].replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
+const md = lang === 'es' ? '/cv.md' : '/en/cv.md';
+const other = lang === 'es' ? { href: '/en/', hreflang: 'en', name: 'English' } : { href: '/', hreflang: 'es', name: 'Español' };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${person.first} ${person.last}, ${person.role}`}</title>
+    <meta name="description" content={t(ui.description)} />
+    <meta property="og:title" content={`${person.first} ${person.last}, ${person.role}`} />
+    <meta property="og:description" content={t(ui.description)} />
+    <meta property="og:type" content="profile" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="alternate" type="text/markdown" href={md} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(ui.skip)}</a>
+    <header class="top">
+      <nav>
+        <a href="#experience">{t(ui.experience)}</a>
+        <a href="#certs">{t(ui.certs)}</a>
+        <a href="#stack" class="wide">{t(ui.stack)}</a>
+        <a href="#contact" class="wide">{t(ui.contact)}</a>
+      </nav>
+      <a class="lang" href={other.href} hreflang={other.hreflang} lang={other.hreflang}>{other.name}</a>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <h1>
+          <span class="sr">{person.first} {person.last}</span>
+          {[person.first, person.last].map((word) => (
+            <span class="word" aria-hidden="true">{[...word].map((c) => <span class="ch">{c}</span>)}</span>
+          ))}
+        </h1>
+        <div class="intro">
+          <div class="who">
+            <p class="role">{person.role}<br />{t(person.place)}</p>
+            <p class="about">{t(about)}</p>
+          </div>
+          <div class="ask">
+            <h2>{t(ui.ask)}</h2>
+            <div class="qs">
+              {questions.map(({ q }, i) => (
+                <button type="button" id={`q${i}`} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`a${i}`}><span>{t(q)}</span></button>
+              ))}
+            </div>
+            <div class="answers" aria-live="polite">
+              {questions.map(({ a }, i) => (
+                <ul id={`a${i}`} class:list={{ on: i === 0 }}>
+                  {a.map((c) => <li><a href={`#${c.to}`}><span>{t(c.t)}</span><i aria-hidden="true">↓</i></a></li>)}
+                </ul>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" class="exp">
+        <h2 class="big">{t(ui.experience)}</h2>
+        <div class="line">
+          {roles.map((r, ri) => (
+            <article class="job">
+              <header>
+                <div class="stick">
+                  <h3><img class={r.company === 'Rappi' ? 'logo tall' : 'logo'} src={r.logo} alt={r.company} /></h3>
+                  <p>{r.title}<br />{r.team}</p>
+                  <p class="dates">{t(r.dates)}</p>
+                </div>
+              </header>
+              <div class="items">
+                {r.items.map((it, i) => (
+                  <details id={it.id} open={ri === 0 && i === 0}>
+                    <summary>
+                      <span class="fig">{t(it.figure)}</span>
+                      <span class="what"><b>{t(it.title)}</b><span>{t(it.label)}</span></span>
+                      <i class="plus" aria-hidden="true"></i>
+                    </summary>
+                    <div class="more">
+                      {it.points.map((p) => <p set:html={marked(p)} />)}
+                      {it.link && <p><a class="ext" href={it.link.href} target="_blank" rel="noopener">{t(it.link.t)} ↗</a></p>}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="certs" class="certs">
+        <h2 class="big">{t(ui.certs)}</h2>
+        {certs.map((g, gi) => (
+          <div class={`level l${Math.min(gi, 2)}`}>
+            <h3>{t(g.level)}</h3>
+            <ul>
+              {g.items.map((c) => {
+                const Tag = c.url ? 'a' : 'div';
+                const attrs = c.url ? { href: c.url, target: '_blank', rel: 'noopener' } : {};
+                return (
+                  <li class:list={{ expired: c.expired }}>
+                    <Tag class="cert" {...attrs}>
+                      <Image class="badge" src={badge(c.badge)} alt="" width={264} height={264} />
+                      <span class="name">{c.name}</span>
+                      {(c.url || c.years) && <span class="meta">
+                        {c.years && <span>{c.expired ? `${t(ui.expired)}, ${c.years}` : c.years}</span>}
+                        {c.url && <span class="go">{t(ui.verify)} ↗</span>}
+                      </span>}
+                    </Tag>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <p class="all"><a class="ext" href={person.credly} target="_blank" rel="noopener">{t(ui.allBadges)} ↗</a></p>
+        <div class="teach" id="certificate" tabindex="-1">
+          <p set:html={marked(teaching)} />
+          <p class="dates">{t(teachingDates)}</p>
+        </div>
+      </section>
+
+      <section id="stack" class="stack">
+        <h2 class="big">{t(ui.stack)}</h2>
+        <dl>
+          {stack.map((s) => (
+            <div id={s.id} tabindex="-1"><dt>{t(s.name)}</dt><dd>{s.items.map((x) => <span>{icons[x] && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[x].path} /></svg>}{x}</span>)}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="edu">
+        <h2 class="big">{t(ui.education)}</h2>
+        <ul>
+          {education.map((e) => (
+            <li><b>{t(e.title)}</b><span>{e.school}</span><span class="dates">{t(e.dates)}</span></li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer id="contact">
+      <h2>{t(ui.contact)}</h2>
+      <a class="mail" href={`mailto:${person.email}`}>{person.email.split('@')[0]}<wbr />@{person.email.split('@')[1]}</a>
+      <div class="links">
+        <button type="button" id="copy" data-mail={person.email} data-done={t(ui.copied)}>{t(ui.copy)}</button>
+        <a href={person.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href={md}>{t(ui.markdown)}</a>
+      </div>
+    </footer>
+
+    <script>
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* Nombre: las letras cercanas al cursor se ensanchan y las demás ceden espacio. */
+      const hero = document.querySelector<HTMLElement>('.hero h1')!;
+      const words = [...hero.querySelectorAll<HTMLElement>('.word')].map((el) => {
+        const chars = [...el.querySelectorAll<HTMLElement>('.ch')];
+        return { el, chars, centers: [] as number[], y: 0, now: chars.map(() => 100) };
+      });
+      const measure = () => {
+        for (const w of words) {
+          for (const c of w.chars) c.style.fontStretch = '';
+          const r = w.el.getBoundingClientRect();
+          w.y = r.top + scrollY + r.height / 2;
+          w.centers = w.chars.map((c) => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; });
+        }
+      };
+      let px = 0, py = 0, force = 0, frame = 0;
+      const draw = () => {
+        frame = 0;
+        const reach = innerWidth * 0.16;
+        let moving = false;
+        for (const w of words) {
+          const g = w.centers.map((x) => force * Math.exp(-(((x - px) / reach) ** 2) - ((w.y - py) / (reach * 1.6)) ** 2));
+          const mean = g.reduce((a, b) => a + b, 0) / g.length;
+          w.chars.forEach((c, i) => {
+            const goal = Math.max(75, Math.min(125, 100 + (g[i] - mean) * 48));
+            const next = w.now[i] + (goal - w.now[i]) * 0.14;
+            if (Math.abs(goal - next) > 0.05) moving = true;
+            w.now[i] = next;
+            c.style.fontStretch = `${next.toFixed(2)}%`;
+          });
+        }
+        if (moving) kick();
+      };
+      const kick = () => { if (!frame) frame = requestAnimationFrame(draw); };
+
+      let sweeping = 0;
+      const sweep = () => {
+        const start = performance.now(), ms = 1700, id = ++sweeping;
+        const step = (now: number) => {
+          if (id !== sweeping) return;
+          const k = Math.min(1, (now - start) / ms);
+          const word = words[k < 0.5 ? 0 : 1];
+          px = innerWidth * (k < 0.5 ? k * 2 : (k - 0.5) * 2);
+          py = word.y;
+          force = k < 1 ? 1 : 0;
+          kick();
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      document.fonts.ready.then(() => {
+        measure();
+        if (still.matches) return;
+        sweep();
+        hero.addEventListener('pointermove', (e) => { sweeping++; px = e.clientX; py = e.clientY + scrollY; force = 1; kick(); });
+        hero.addEventListener('pointerleave', () => { force = 0; kick(); });
+        hero.addEventListener('click', () => { if (!matchMedia('(hover: hover)').matches) sweep(); });
+        let width = innerWidth;
+        addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; measure(); } });
+      });
+
+      /* Marcador: subraya cada frase clave cuando entra en pantalla. */
+      const seen = new IntersectionObserver((es) => {
+        for (const e of es) if (e.isIntersecting) { e.target.classList.add('on'); seen.unobserve(e.target); }
+      }, { threshold: 0.6, rootMargin: '0px 0px -12% 0px' });
+      document.querySelectorAll('mark').forEach((m) => seen.observe(m));
+
+      /* Navegación: marca la sección que se está leyendo. Contacto es corto, así que gana al asomar. */
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
+      const footer = document.querySelector('footer')!;
+      let section = '', atEnd = false;
+      const mark = () => links.forEach((a) => {
+        if (a.hash === (atEnd ? '#contact' : section)) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+      const reading = new IntersectionObserver((es) => {
+        for (const e of es) {
+          const hash = `#${e.target.id}`;
+          if (e.isIntersecting) section = hash;
+          else if (section === hash) section = '';
+        }
+        mark();
+      }, { rootMargin: '-40% 0px -59% 0px' });
+      document.querySelectorAll('main > section').forEach((s) => reading.observe(s));
+      new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; mark(); }, { threshold: 0.6 }).observe(footer);
+
+      /* Preguntas */
+      const qs = [...document.querySelectorAll<HTMLButtonElement>('.qs button')];
+      const as = [...document.querySelectorAll<HTMLElement>('.answers ul')];
+      qs.forEach((b, i) => b.addEventListener('click', () => {
+        qs.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)));
+        as.forEach((x, j) => x.classList.toggle('on', i === j));
+      }));
+
+      /* Una cita (o un enlace con #id) abre su fuente y la marca. */
+      const reveal = (id: string, jump = false) => {
+        const el = document.getElementById(id);
+        if (!el || !el.closest('main') || el.tagName === 'SECTION') return false;
+        if (el instanceof HTMLDetailsElement) el.open = true;
+        el.scrollIntoView({ behavior: jump || still.matches ? 'instant' : 'smooth', block: 'center' });
+        document.querySelectorAll('.cited').forEach((x) => x.classList.remove('cited'));
+        el.classList.add('cited');
+        (el.querySelector<HTMLElement>('summary') ?? el).focus({ preventScroll: true });
+        return true;
+      };
+      document.querySelectorAll<HTMLAnchorElement>('.answers a').forEach((a) => a.addEventListener('click', (e) => {
+        const id = a.hash.slice(1);
+        if (reveal(id)) { e.preventDefault(); history.pushState(null, '', `#${id}`); }
+      }));
+      const fromHash = (jump: boolean) => { if (location.hash) reveal(location.hash.slice(1), jump); };
+      addEventListener('hashchange', () => fromHash(false));
+      /* Al abrir un enlace directo se espera a la carga: antes, el navegador cancela el desplazamiento. */
+      if (document.readyState === 'complete') fromHash(true);
+      else addEventListener('load', () => setTimeout(() => fromHash(true)), { once: true });
+
+      /* Copiar correo */
+      const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+      const label = copy.textContent;
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(copy.dataset.mail!);
+          copy.textContent = copy.dataset.done!;
+          setTimeout(() => { copy.textContent = label; }, 1800);
+        } catch { location.href = `mailto:${copy.dataset.mail}`; }
+      });
+    </script>
+  </body>
+</html>

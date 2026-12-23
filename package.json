@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-personal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.41.0"
+  }
+}
