@@ -29,6 +29,16 @@ const other = lang === 'es' ? { href: '/en/', hreflang: 'en', name: 'English' } 
     <meta property="og:description" content={t(ui.description)} />
     <meta property="og:type" content="profile" />
     <meta name="theme-color" content="#fbfbfa" />
+    <script is:inline>
+      /* Antes de pintar: tema guardado o, si no hay, el del sistema. */
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#101214' : '#fbfbfa';
+      })();
+    </script>
     <link rel="alternate" type="text/markdown" href={md} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -44,6 +54,9 @@ const other = lang === 'es' ? { href: '/en/', hreflang: 'en', name: 'English' } 
           <a href="#contact">{t(ui.contact)}</a>
           <a href={other.href} hreflang={other.hreflang} lang={other.hreflang}>{other.name}</a>
         </nav>
+        <button type="button" id="theme" aria-label={t(ui.theme)} title={t(ui.theme)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><rect width="24" height="24" fill="#fff" /><circle class="bite" cx="17" cy="7" r="7.5" fill="#000" /></mask><circle class="disc" cx="12" cy="12" r="9" mask="url(#moon)" /><path class="rays" d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
+        </button>
       </header>
 
       <main id="main">
@@ -57,7 +70,7 @@ const other = lang === 'es' ? { href: '/en/', hreflang: 'en', name: 'English' } 
               <li>
                 <p class="when">{t(r.dates)}</p>
                 <div class="role">
-                  <h3><img class:list={{ tall: r.company === 'Rappi' }} src={r.logo} alt={r.company} />{r.title}</h3>
+                  <h3><img class:list={[r.logo.split('/').pop()!.split('.')[0], r.logoDark && 'on-light']} src={r.logo} alt={r.company} />{r.logoDark && <img class:list={[r.logo.split('/').pop()!.split('.')[0], 'on-dark']} src={r.logoDark} alt={r.company} />}{r.title}</h3>
                   <p class="soft">{r.team}</p>
                   {r.items.map((it) => (
                     <details id={it.id} data-link>
@@ -130,8 +143,24 @@ const other = lang === 'es' ? { href: '/en/', hreflang: 'en', name: 'English' } 
     <script>
       import '../scripts/field';
 
-      /* Un enlace con #id abre ese proyecto. */
       const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* Tema: sigue al sistema hasta que la persona elige uno. */
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const setTheme = (dark: boolean) => {
+        root.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#101214' : '#fbfbfa';
+      };
+      const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        const dark = root.dataset.theme !== 'dark';
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+        setTheme(dark);
+      });
+      system.addEventListener('change', () => { if (!saved()) setTheme(system.matches); });
+
+      /* Un enlace con #id abre ese proyecto. */
       const openHash = (jump: boolean) => {
         const el = location.hash && document.getElementById(location.hash.slice(1));
         if (!(el instanceof HTMLDetailsElement)) return;

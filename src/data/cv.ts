@@ -25,7 +25,8 @@ export const about: Text = {
 };
 
 export interface Item { id: string; figure: Text; title: Text; label: Text; points: Text[]; link?: { href: string; t: Text } }
-export interface Role { company: string; logo: string; title: string; team: string; dates: Text; items: Item[] }
+/* `logoDark` es opcional: una versión del logo para el tema oscuro. */
+export interface Role { company: string; logo: string; logoDark?: string; title: string; team: string; dates: Text; items: Item[] }
 
 export const roles: Role[] = [
   {
@@ -94,7 +95,7 @@ export const roles: Role[] = [
   {
     company: 'Rappi',
     logo: '/logos/rappi.svg',
-    title: 'Cloud Data Engineer',
+    title: 'Data Engineer',
     team: 'Big Data Team',
     dates: { es: 'Dic 2023 – Dic 2024', en: 'Dec 2023 – Dec 2024' },
     items: [
@@ -134,6 +135,26 @@ export const roles: Role[] = [
         label: { es: 'de tiempo de onboarding', en: 'in onboarding time' },
         points: [
           { es: 'Documenté y estandaricé los procesos clave del equipo.', en: 'I documented and standardized the team’s key processes.' },
+        ],
+      },
+    ],
+  },
+  {
+    company: 'SEIDOR',
+    logo: '/logos/seidor.webp',
+    logoDark: '/logos/seidor-dark.webp',
+    title: 'Analytics Consultant',
+    team: 'SEIDOR Analytics Perú',
+    dates: { es: 'Feb 2023 – Dic 2023', en: 'Feb 2023 – Dec 2023' },
+    items: [
+      {
+        id: 'seidor',
+        figure: { es: '3 meses → 1 semana', en: '3 months → 1 week' },
+        title: { es: 'Optimización de un proceso', en: 'Process optimization' },
+        label: { es: 'para cerrar un proceso', en: 'to complete a process' },
+        points: [
+          { es: 'Mi primer trabajo en datos, como trainee. Optimicé un proceso previsto para tres meses y **lo cerramos en una semana**.', en: 'My first job in data, as a trainee. I optimized a process planned to take three months and **we completed it in one week**.' },
+          { es: 'Creé reportes y dashboards, y di seguimiento a indicadores clave para detectar desviaciones y proponer mejoras.', en: 'I built reports and dashboards, and tracked key indicators to spot deviations and propose improvements.' },
         ],
       },
     ],
@@ -215,6 +236,7 @@ export const ui = {
   allBadges: { es: 'Todas mis insignias en Credly', en: 'All my badges on Credly' },
   expired: { es: 'Expirada', en: 'Expired' },
   markdown: { es: 'CV en Markdown', en: 'CV as Markdown' },
+  theme: { es: 'Cambiar entre tema claro y oscuro', en: 'Switch between light and dark theme' },
   copy: { es: 'Copiar correo', en: 'Copy email' },
   copied: { es: 'Copiado', en: 'Copied' },
 } satisfies Record<string, Text>;
